@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -19,10 +19,16 @@ urlpatterns = [
     path('api/auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
+    # Patient Management
+    path('api/patients/', include('patients.urls')),
+
     # Patient Dashboard
     path(
         'api/patient/dashboard/',
         PatientDashboardAPIView.as_view(),
         name='patient_dashboard'
     ),
+
+    # Doctor Management
+    path('api/doctors/', include('doctors.urls')),
 ]
