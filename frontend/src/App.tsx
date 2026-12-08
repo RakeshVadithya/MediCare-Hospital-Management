@@ -1,121 +1,164 @@
+
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import Categories from './pages/pharmacy/Categories'
+import Login from './pages/auth/Login'
 import './App.css'
 
+type Page = 'dashboard' | 'categories'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(sessionStorage.getItem('accessToken'))
+  )
+
+  const [currentPage, setCurrentPage] = useState<Page>('dashboard')
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true)
+    setCurrentPage('dashboard')
+  }
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('accessToken')
+    sessionStorage.removeItem('refreshToken')
+    setIsAuthenticated(false)
+    setCurrentPage('dashboard')
+  }
+
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={handleLoginSuccess} />
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-container">
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <h2 className="brand">MediCare</h2>
 
-      <div className="ticks"></div>
+        <p className="menu-heading">MAIN MENU</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <nav className="sidebar-menu">
+          <button
+            className={`menu-item ${currentPage === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('dashboard')}
+          >
+            Dashboard
+          </button>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          <button className="menu-item">Patients</button>
+          <button className="menu-item">Doctors</button>
+          <button className="menu-item">Appointments</button>
+          <button className="menu-item">Billing</button>
+          <button className="menu-item">Laboratory</button>
+
+          <button
+            className={`menu-item ${currentPage === 'categories' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('categories')}
+          >
+            Pharmacy
+          </button>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <p>Administrator</p>
+          <span>Admin Account</span>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="main-content">
+        <header className="top-header">
+          <div>
+            <h2>Pharmacy Management</h2>
+            <p>Manage medicines, categories and suppliers</p>
+          </div>
+
+          <div className="admin-profile">
+            <span>Admin</span>
+            <div className="profile-avatar">A</div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="logout-button"
+            >
+              Logout
+            </button>
+          </div>
+        </header>
+
+        {currentPage === 'categories' ? (
+          <Categories />
+        ) : (
+          <section className="dashboard-content">
+            <div className="welcome-section">
+              <h1>Pharmacy Dashboard</h1>
+              <p>Welcome to MediCare Pharmacy Management System.</p>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card">
+                <p>Total Medicines</p>
+                <h2>0</h2>
+                <span>Registered medicines</span>
+              </div>
+
+              <div className="stat-card">
+                <p>Categories</p>
+                <h2>0</h2>
+                <span>Medicine categories</span>
+              </div>
+
+              <div className="stat-card">
+                <p>Suppliers</p>
+                <h2>0</h2>
+                <span>Registered suppliers</span>
+              </div>
+
+              <div className="stat-card">
+                <p>Low Stock</p>
+                <h2>0</h2>
+                <span>Medicines to reorder</span>
+              </div>
+            </div>
+
+            <h2 className="section-title">Pharmacy Management</h2>
+
+            <div className="management-grid">
+              <div className="management-card">
+                <div className="card-icon">💊</div>
+                <h3>Medicines</h3>
+                <p>Add, view and manage medicines.</p>
+                <button type="button">Manage Medicines</button>
+              </div>
+
+              <div className="management-card">
+                <div className="card-icon">📂</div>
+                <h3>Categories</h3>
+                <p>Organize medicines into categories.</p>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage('categories')}
+                >
+                  Manage Categories
+                </button>
+              </div>
+
+              <div className="management-card">
+                <div className="card-icon">🏢</div>
+                <h3>Suppliers</h3>
+                <p>Manage pharmacy suppliers.</p>
+                <button type="button">Manage Suppliers</button>
+              </div>
+            </div>
+
+            <div className="recent-section">
+              <h2>Recent Pharmacy Activity</h2>
+              <p>No pharmacy activity available yet.</p>
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
   )
 }
 

@@ -54,4 +54,7 @@ urlpatterns = [
 
     # Laboratory Management
     path('api/laboratory/', include('laboratory.urls')),
+
+    # Pharmacy Management
+    path('api/pharmacy/', include('pharmacy.urls')),
 ]
