@@ -48,4 +48,7 @@ urlpatterns = [
 
     # Appointment Management
     path('api/appointments/', include('appointments.urls')),
+
+    # Billing Management
+    path('api/billing/', include('billing.urls')),
 ]
