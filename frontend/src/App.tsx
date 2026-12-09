@@ -1,10 +1,12 @@
 
 import { useState } from 'react'
 import Categories from './pages/pharmacy/Categories'
+import Suppliers from './pages/pharmacy/Suppliers'
+import Medicines from './pages/pharmacy/Medicines'
 import Login from './pages/auth/Login'
 import './App.css'
 
-type Page = 'dashboard' | 'categories'
+type Page = 'dashboard' | 'categories' | 'suppliers' | 'medicines'
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -31,7 +33,6 @@ function App() {
 
   return (
     <div className="app-container">
-      {/* Sidebar */}
       <aside className="sidebar">
         <h2 className="brand">MediCare</h2>
 
@@ -55,7 +56,21 @@ function App() {
             className={`menu-item ${currentPage === 'categories' ? 'active' : ''}`}
             onClick={() => setCurrentPage('categories')}
           >
-            Pharmacy
+            Categories
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'suppliers' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('suppliers')}
+          >
+            Suppliers
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'medicines' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('medicines')}
+          >
+            Medicines
           </button>
         </nav>
 
@@ -65,7 +80,6 @@ function App() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="main-content">
         <header className="top-header">
           <div>
@@ -76,6 +90,7 @@ function App() {
           <div className="admin-profile">
             <span>Admin</span>
             <div className="profile-avatar">A</div>
+
             <button
               type="button"
               onClick={handleLogout}
@@ -88,6 +103,10 @@ function App() {
 
         {currentPage === 'categories' ? (
           <Categories />
+        ) : currentPage === 'suppliers' ? (
+          <Suppliers />
+        ) : currentPage === 'medicines' ? (
+          <Medicines />
         ) : (
           <section className="dashboard-content">
             <div className="welcome-section">
@@ -128,7 +147,12 @@ function App() {
                 <div className="card-icon">💊</div>
                 <h3>Medicines</h3>
                 <p>Add, view and manage medicines.</p>
-                <button type="button">Manage Medicines</button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage('medicines')}
+                >
+                  Manage Medicines
+                </button>
               </div>
 
               <div className="management-card">
@@ -147,7 +171,12 @@ function App() {
                 <div className="card-icon">🏢</div>
                 <h3>Suppliers</h3>
                 <p>Manage pharmacy suppliers.</p>
-                <button type="button">Manage Suppliers</button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage('suppliers')}
+                >
+                  Manage Suppliers
+                </button>
               </div>
             </div>
 
