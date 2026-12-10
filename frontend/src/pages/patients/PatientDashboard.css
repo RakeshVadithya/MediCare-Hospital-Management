@@ -1,0 +1,244 @@
+
+/* Patient Dashboard */
+
+.patient-dashboard {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.pd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.pd-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.pd-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.pd-refresh-btn,
+.pd-retry-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pd-refresh-btn:hover,
+.pd-retry-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Statistics */
+
+.pd-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.pd-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.pd-stat-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 24px;
+}
+
+.pd-stat-icon.blue {
+  background: #dbeafe;
+}
+
+.pd-stat-icon.green {
+  background: #dcfce7;
+}
+
+.pd-stat-icon.purple {
+  background: #f3e8ff;
+}
+
+.pd-stat-icon.orange {
+  background: #ffedd5;
+}
+
+.pd-stat-card p {
+  margin: 0 0 7px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pd-stat-card h2 {
+  margin: 0 0 5px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.pd-stat-card span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Section Cards */
+
+.pd-section-card {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.pd-section-card h2 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* Blood Groups */
+
+.pd-blood-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 15px;
+}
+
+.pd-blood-card {
+  padding: 18px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.pd-blood-icon {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.pd-blood-card h3 {
+  margin: 0 0 6px;
+  color: #dc2626;
+  font-size: 22px;
+}
+
+.pd-blood-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Recent Patients Table */
+
+.pd-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pd-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+}
+
+.pd-table th,
+.pd-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.pd-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pd-table td {
+  color: #334155;
+}
+
+.pd-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.pd-blood-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.pd-message {
+  padding: 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+.pd-error {
+  padding: 14px;
+  margin-bottom: 15px;
+  border-radius: 7px;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .pd-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .patient-dashboard {
+    padding: 15px;
+  }
+
+  .pd-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pd-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-section-card {
+    padding: 15px;
+  }
+}

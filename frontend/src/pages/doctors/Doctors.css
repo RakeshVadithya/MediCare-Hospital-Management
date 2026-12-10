@@ -1,0 +1,330 @@
+
+/* Doctor Management Page */
+
+.doctors-page {
+  width: 100%;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.doctors-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.doctors-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.doctors-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.doctor-add-btn,
+.doctor-save-btn {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doctor-add-btn:hover,
+.doctor-save-btn:hover {
+  background: #1d4ed8;
+}
+
+.doctor-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Alerts */
+
+.doctor-alert {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.doctor-alert.error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.doctor-alert.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Form Card */
+
+.doctor-form-card,
+.doctor-table-card {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.doctor-form-card h2,
+.doctor-table-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.doctor-form-card h2 {
+  margin-bottom: 22px;
+}
+
+.doctor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.doctor-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.doctor-form-group label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.doctor-form-group input,
+.doctor-form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.doctor-form-group input:focus,
+.doctor-form-group select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.doctor-form-group small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Availability Checkbox */
+
+.doctor-availability {
+  justify-content: center;
+}
+
+.doctor-availability label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.doctor-availability input {
+  width: 17px;
+  height: 17px;
+  accent-color: #2563eb;
+}
+
+/* Form Actions */
+
+.doctor-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.doctor-cancel-btn {
+  padding: 10px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doctor-cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Doctor Table */
+
+.doctor-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.doctor-search {
+  width: 300px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 13px;
+  outline: none;
+}
+
+.doctor-search:focus {
+  border-color: #2563eb;
+}
+
+.doctor-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.doctor-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
+
+.doctor-table th,
+.doctor-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.doctor-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.doctor-table td {
+  color: #334155;
+}
+
+.doctor-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Availability Status */
+
+.doctor-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.doctor-status.available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.doctor-status.unavailable {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Table Actions */
+
+.doctor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.doctor-edit-btn,
+.doctor-delete-btn {
+  padding: 7px 11px;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doctor-edit-btn {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.doctor-edit-btn:hover {
+  background: #bfdbfe;
+}
+
+.doctor-delete-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.doctor-delete-btn:hover {
+  background: #fecaca;
+}
+
+.doctor-message {
+  padding: 30px 10px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+  .doctors-page {
+    padding: 15px;
+  }
+
+  .doctors-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .doctor-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-table-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .doctor-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .doctor-form-card,
+  .doctor-table-card {
+    padding: 15px;
+  }
+}

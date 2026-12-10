@@ -1,0 +1,270 @@
+
+/* Doctor Dashboard */
+
+.doctor-dashboard {
+  width: 100%;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.dd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dd-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.dd-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dd-refresh-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dd-refresh-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Statistics Cards */
+
+.dd-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.dd-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.dd-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dd-stat-icon.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.dd-stat-icon.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.dd-stat-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.dd-stat-icon.purple {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.dd-stat-card p {
+  margin: 0 0 7px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.dd-stat-card h2 {
+  margin: 0 0 5px;
+  color: #0f172a;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.dd-stat-card span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Dashboard Sections */
+
+.dd-section-card {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.dd-section-card h2 {
+  margin: 0 0 20px;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* Specialization Cards */
+
+.dd-specialization-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.dd-specialization-card {
+  padding: 17px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.dd-specialization-icon {
+  margin-bottom: 10px;
+  font-size: 23px;
+}
+
+.dd-specialization-card h3 {
+  margin: 0 0 7px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.dd-specialization-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Recent Doctors Table */
+
+.dd-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dd-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.dd-table th,
+.dd-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dd-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 650;
+}
+
+.dd-table td {
+  color: #334155;
+}
+
+.dd-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Availability */
+
+.dd-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dd-status.available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.dd-status.unavailable {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Messages */
+
+.dd-message {
+  padding: 25px 10px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dd-error {
+  padding: 14px;
+  margin-bottom: 15px;
+  border-radius: 7px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .dd-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dd-specialization-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .doctor-dashboard {
+    padding: 15px;
+  }
+
+  .dd-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dd-stats-grid,
+  .dd-specialization-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dd-section-card {
+    padding: 15px;
+  }
+}

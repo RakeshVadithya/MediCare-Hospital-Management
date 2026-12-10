@@ -10,12 +10,22 @@ import LabTests from './pages/laboratory/LabTests'
 import LabOrders from './pages/laboratory/LabOrders'
 import LabResults from './pages/laboratory/LabResults'
 
+import Patients from './pages/patients/Patients'
+import PatientDashboard from './pages/patients/PatientDashboard'
+
+import Doctors from './pages/doctors/Doctors'
+import DoctorDashboard from './pages/doctors/DoctorDashboard'
+
 import Login from './pages/auth/Login'
 
 import './App.css'
 
 type Page =
   | 'dashboard'
+  | 'patient-dashboard'
+  | 'patients'
+  | 'doctor-dashboard'
+  | 'doctors'
   | 'categories'
   | 'suppliers'
   | 'medicines'
@@ -53,13 +63,29 @@ function App() {
     currentPage === 'lab-orders' ||
     currentPage === 'lab-results'
 
+  const isPatientPage =
+    currentPage === 'patients' ||
+    currentPage === 'patient-dashboard'
+
+  const isDoctorPage =
+    currentPage === 'doctors' ||
+    currentPage === 'doctor-dashboard'
+
   const pageTitle = isLaboratoryPage
     ? 'Laboratory Management'
-    : 'Pharmacy Management'
+    : isPatientPage
+      ? 'Patient Management'
+      : isDoctorPage
+        ? 'Doctor Management'
+        : 'Pharmacy Management'
 
   const pageSubtitle = isLaboratoryPage
     ? 'Manage laboratory tests, orders and results'
-    : 'Manage medicines, categories and suppliers'
+    : isPatientPage
+      ? 'Manage and maintain patient records'
+      : isDoctorPage
+        ? 'Manage doctors and doctor information'
+        : 'Manage medicines, categories and suppliers'
 
   return (
     <div className="app-container">
@@ -76,8 +102,34 @@ function App() {
             Dashboard
           </button>
 
-          <button className="menu-item">Patients</button>
-          <button className="menu-item">Doctors</button>
+          <button
+            className={`menu-item ${currentPage === 'patient-dashboard' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('patient-dashboard')}
+          >
+            Patient Dashboard
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'patients' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('patients')}
+          >
+            Patients
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'doctor-dashboard' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('doctor-dashboard')}
+          >
+            Doctor Dashboard
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'doctors' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('doctors')}
+          >
+            Doctors
+          </button>
+
           <button className="menu-item">Appointments</button>
           <button className="menu-item">Billing</button>
 
@@ -162,7 +214,15 @@ function App() {
           </div>
         </header>
 
-        {currentPage === 'categories' ? (
+        {currentPage === 'patient-dashboard' ? (
+          <PatientDashboard />
+        ) : currentPage === 'patients' ? (
+          <Patients />
+        ) : currentPage === 'doctor-dashboard' ? (
+          <DoctorDashboard />
+        ) : currentPage === 'doctors' ? (
+          <Doctors />
+        ) : currentPage === 'categories' ? (
           <Categories />
         ) : currentPage === 'suppliers' ? (
           <Suppliers />
