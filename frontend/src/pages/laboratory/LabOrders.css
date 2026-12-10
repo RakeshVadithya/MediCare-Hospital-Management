@@ -1,0 +1,111 @@
+
+.lab-orders-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lab-order-test-section {
+  margin-top: 24px;
+}
+
+.lab-order-test-section h4 {
+  margin-bottom: 14px;
+  color: #263445;
+}
+
+.lab-order-test-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lab-order-test-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.lab-order-test-option:hover,
+.lab-order-test-option.selected {
+  border-color: #3978d5;
+  background: #f1f6ff;
+}
+
+.lab-order-test-option input {
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.lab-order-test-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-order-test-info strong {
+  color: #263445;
+}
+
+.lab-order-test-info small {
+  color: #718096;
+}
+
+.lab-order-test-price {
+  color: #2563a6;
+  white-space: nowrap;
+}
+
+.lab-order-notes {
+  margin-top: 20px;
+}
+
+.lab-order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #263445;
+}
+
+.lab-order-total strong {
+  color: #1757a6;
+  font-size: 17px;
+}
+
+.lab-order-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #fff3d6;
+  color: #946200;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-orders-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .lab-order-test-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-order-total {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

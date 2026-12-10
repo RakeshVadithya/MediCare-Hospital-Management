@@ -1,0 +1,69 @@
+
+.lab-results-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lab-results-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Results List Heading */
+.lab-results-page .lab-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Status Filter and Search */
+.lab-result-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lab-result-filters select,
+.lab-result-filters input {
+  min-width: 180px;
+  padding: 12px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+  color: #263449;
+  outline: none;
+}
+
+.lab-result-filters select:focus,
+.lab-result-filters input:focus {
+  border-color: #2563eb;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .lab-results-page .lab-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-results-page .lab-list-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lab-result-filters {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .lab-result-filters select,
+  .lab-result-filters input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}

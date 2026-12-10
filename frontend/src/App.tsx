@@ -1,12 +1,28 @@
 
 import { useState } from 'react'
+
 import Categories from './pages/pharmacy/Categories'
 import Suppliers from './pages/pharmacy/Suppliers'
 import Medicines from './pages/pharmacy/Medicines'
+
+import LaboratoryDashboard from './pages/laboratory/LaboratoryDashboard'
+import LabTests from './pages/laboratory/LabTests'
+import LabOrders from './pages/laboratory/LabOrders'
+import LabResults from './pages/laboratory/LabResults'
+
 import Login from './pages/auth/Login'
+
 import './App.css'
 
-type Page = 'dashboard' | 'categories' | 'suppliers' | 'medicines'
+type Page =
+  | 'dashboard'
+  | 'categories'
+  | 'suppliers'
+  | 'medicines'
+  | 'lab-dashboard'
+  | 'lab-tests'
+  | 'lab-orders'
+  | 'lab-results'
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -31,6 +47,20 @@ function App() {
     return <Login onLoginSuccess={handleLoginSuccess} />
   }
 
+  const isLaboratoryPage =
+    currentPage === 'lab-dashboard' ||
+    currentPage === 'lab-tests' ||
+    currentPage === 'lab-orders' ||
+    currentPage === 'lab-results'
+
+  const pageTitle = isLaboratoryPage
+    ? 'Laboratory Management'
+    : 'Pharmacy Management'
+
+  const pageSubtitle = isLaboratoryPage
+    ? 'Manage laboratory tests, orders and results'
+    : 'Manage medicines, categories and suppliers'
+
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -50,7 +80,38 @@ function App() {
           <button className="menu-item">Doctors</button>
           <button className="menu-item">Appointments</button>
           <button className="menu-item">Billing</button>
-          <button className="menu-item">Laboratory</button>
+
+          <p className="menu-heading">LABORATORY</p>
+
+          <button
+            className={`menu-item ${currentPage === 'lab-dashboard' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('lab-dashboard')}
+          >
+            Laboratory Dashboard
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'lab-tests' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('lab-tests')}
+          >
+            Laboratory Tests
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'lab-orders' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('lab-orders')}
+          >
+            Laboratory Orders
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'lab-results' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('lab-results')}
+          >
+            Laboratory Results
+          </button>
+
+          <p className="menu-heading">PHARMACY</p>
 
           <button
             className={`menu-item ${currentPage === 'categories' ? 'active' : ''}`}
@@ -83,8 +144,8 @@ function App() {
       <main className="main-content">
         <header className="top-header">
           <div>
-            <h2>Pharmacy Management</h2>
-            <p>Manage medicines, categories and suppliers</p>
+            <h2>{pageTitle}</h2>
+            <p>{pageSubtitle}</p>
           </div>
 
           <div className="admin-profile">
@@ -107,6 +168,14 @@ function App() {
           <Suppliers />
         ) : currentPage === 'medicines' ? (
           <Medicines />
+        ) : currentPage === 'lab-dashboard' ? (
+          <LaboratoryDashboard />
+        ) : currentPage === 'lab-tests' ? (
+          <LabTests />
+        ) : currentPage === 'lab-orders' ? (
+          <LabOrders />
+        ) : currentPage === 'lab-results' ? (
+          <LabResults />
         ) : (
           <section className="dashboard-content">
             <div className="welcome-section">
