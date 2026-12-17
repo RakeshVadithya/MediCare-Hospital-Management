@@ -2,12 +2,13 @@
 from django.contrib import admin
 from django.urls import path, include
 
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+from rest_framework_simplejwt.views import TokenRefreshView
 
-from accounts.views import RegisterAPIView, PatientDashboardAPIView
+from accounts.views import (
+    RegisterAPIView,
+    PatientDashboardAPIView,
+    CustomTokenObtainPairView,
+)
 
 
 urlpatterns = [
@@ -21,12 +22,14 @@ urlpatterns = [
         name='register'
     ),
 
-    # JWT Authentication
+    # Custom JWT Login
     path(
         'api/auth/login/',
-        TokenObtainPairView.as_view(),
+        CustomTokenObtainPairView.as_view(),
         name='token_obtain_pair'
     ),
+
+    # JWT Refresh
     path(
         'api/auth/refresh/',
         TokenRefreshView.as_view(),

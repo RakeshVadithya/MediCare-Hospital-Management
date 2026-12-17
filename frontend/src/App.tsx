@@ -16,6 +16,11 @@ import PatientDashboard from './pages/patients/PatientDashboard'
 import Doctors from './pages/doctors/Doctors'
 import DoctorDashboard from './pages/doctors/DoctorDashboard'
 
+import Appointments from './pages/appointments/Appointments'
+import AppointmentDashboard from './pages/appointments/AppointmentDashboard'
+
+import Billing from './pages/billing/Billing'
+
 import Login from './pages/auth/Login'
 
 import './App.css'
@@ -26,6 +31,9 @@ type Page =
   | 'patients'
   | 'doctor-dashboard'
   | 'doctors'
+  | 'appointment-dashboard'
+  | 'appointments'
+  | 'billing'
   | 'categories'
   | 'suppliers'
   | 'medicines'
@@ -49,6 +57,8 @@ function App() {
   const handleLogout = () => {
     sessionStorage.removeItem('accessToken')
     sessionStorage.removeItem('refreshToken')
+    sessionStorage.removeItem('userRole')
+
     setIsAuthenticated(false)
     setCurrentPage('dashboard')
   }
@@ -71,21 +81,35 @@ function App() {
     currentPage === 'doctors' ||
     currentPage === 'doctor-dashboard'
 
-  const pageTitle = isLaboratoryPage
-    ? 'Laboratory Management'
-    : isPatientPage
-      ? 'Patient Management'
-      : isDoctorPage
-        ? 'Doctor Management'
-        : 'Pharmacy Management'
+  const isAppointmentPage =
+    currentPage === 'appointments' ||
+    currentPage === 'appointment-dashboard'
 
-  const pageSubtitle = isLaboratoryPage
-    ? 'Manage laboratory tests, orders and results'
-    : isPatientPage
-      ? 'Manage and maintain patient records'
-      : isDoctorPage
-        ? 'Manage doctors and doctor information'
-        : 'Manage medicines, categories and suppliers'
+  const pageTitle =
+    currentPage === 'billing'
+      ? 'Billing Management'
+      : isLaboratoryPage
+        ? 'Laboratory Management'
+        : isPatientPage
+          ? 'Patient Management'
+          : isDoctorPage
+            ? 'Doctor Management'
+            : isAppointmentPage
+              ? 'Appointment Management'
+              : 'Pharmacy Management'
+
+  const pageSubtitle =
+    currentPage === 'billing'
+      ? 'Manage invoices, payments and hospital revenue'
+      : isLaboratoryPage
+        ? 'Manage laboratory tests, orders and results'
+        : isPatientPage
+          ? 'Manage and maintain patient records'
+          : isDoctorPage
+            ? 'Manage doctors and doctor information'
+            : isAppointmentPage
+              ? 'Manage appointments and doctor schedules'
+              : 'Manage medicines, categories and suppliers'
 
   return (
     <div className="app-container">
@@ -130,8 +154,26 @@ function App() {
             Doctors
           </button>
 
-          <button className="menu-item">Appointments</button>
-          <button className="menu-item">Billing</button>
+          <button
+            className={`menu-item ${currentPage === 'appointment-dashboard' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('appointment-dashboard')}
+          >
+            Appointment Dashboard
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'appointments' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('appointments')}
+          >
+            Appointments
+          </button>
+
+          <button
+            className={`menu-item ${currentPage === 'billing' ? 'active' : ''}`}
+            onClick={() => setCurrentPage('billing')}
+          >
+            Billing
+          </button>
 
           <p className="menu-heading">LABORATORY</p>
 
@@ -214,7 +256,9 @@ function App() {
           </div>
         </header>
 
-        {currentPage === 'patient-dashboard' ? (
+        {currentPage === 'billing' ? (
+          <Billing />
+        ) : currentPage === 'patient-dashboard' ? (
           <PatientDashboard />
         ) : currentPage === 'patients' ? (
           <Patients />
@@ -222,6 +266,10 @@ function App() {
           <DoctorDashboard />
         ) : currentPage === 'doctors' ? (
           <Doctors />
+        ) : currentPage === 'appointment-dashboard' ? (
+          <AppointmentDashboard />
+        ) : currentPage === 'appointments' ? (
+          <Appointments />
         ) : currentPage === 'categories' ? (
           <Categories />
         ) : currentPage === 'suppliers' ? (

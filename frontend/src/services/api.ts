@@ -1,6 +1,10 @@
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api'
 
+// ========================================
+// PHARMACY INTERFACES
+// ========================================
+
 export interface MedicineCategory {
   id: number
   name: string
@@ -72,6 +76,101 @@ export interface DoctorPayload {
   available: boolean
 }
 
+// ========================================
+// APPOINTMENT INTERFACES
+// ========================================
+
+export interface Appointment {
+  id: number
+  appointment_id: string
+  patient: number
+  patient_name: string
+  doctor: number
+  doctor_name: string
+  appointment_date: string
+  appointment_time: string
+  reason: string
+  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AppointmentPayload {
+  patient: number
+  doctor: number
+  appointment_date: string
+  appointment_time: string
+  reason: string
+  notes?: string | null
+}
+
+// ========================================
+// BILLING INTERFACES
+// ========================================
+
+export type PaymentStatus =
+  | 'PENDING'
+  | 'PAID'
+  | 'PARTIAL'
+  | 'CANCELLED'
+
+export type PaymentMethod =
+  | 'CASH'
+  | 'CARD'
+  | 'UPI'
+  | 'NET_BANKING'
+  | 'INSURANCE'
+
+export interface Billing {
+  id: number
+  invoice_id: string
+  appointment: number
+  appointment_id: string
+  patient_name: string
+  doctor_name: string
+  amount: string | number
+  discount: string | number
+  tax: string | number
+  total_amount: string | number
+  paid_amount: string | number
+  payment_status: PaymentStatus
+  payment_method: PaymentMethod | null
+  transaction_id: string | null
+  due_date: string | null
+  paid_at: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface BillingPayload {
+  appointment: number
+  amount: string | number
+  discount?: string | number
+  tax?: string | number
+  paid_amount?: string | number
+  payment_method?: PaymentMethod | null
+  transaction_id?: string | null
+  due_date?: string | null
+  notes?: string | null
+}
+
+export interface BillingUpdatePayload {
+  amount?: string | number
+  discount?: string | number
+  tax?: string | number
+  paid_amount?: string | number
+  payment_method?: PaymentMethod | null
+  transaction_id?: string | null
+  due_date?: string | null
+  notes?: string | null
+}
+
+// ========================================
+// COMMON RESPONSE HANDLING
+// ========================================
+
 // Safely read API responses, including empty responses
 const readResponse = async (response: Response) => {
   const text = await response.text()
@@ -107,7 +206,7 @@ const getErrorMessage = (data: any, fallback: string) => {
 // AUTHENTICATION
 // ========================================
 
-// Admin Login
+// Admin / User Login
 export const loginUser = async (
   username: string,
   password: string
@@ -128,6 +227,13 @@ export const loginUser = async (
 
   sessionStorage.setItem('accessToken', data.access)
   sessionStorage.setItem('refreshToken', data.refresh)
+
+  // Store the actual role returned by Django
+  if (data.role) {
+    sessionStorage.setItem('userRole', data.role)
+  } else {
+    sessionStorage.removeItem('userRole')
+  }
 
   return data
 }
@@ -275,4 +381,96 @@ export const getDoctorById = async (
   doctorId: string
 ): Promise<Doctor> => {
   return apiRequest(`/doctors/${doctorId}/`)
+}
+
+// ========================================
+// APPOINTMENT MANAGEMENT APIs
+// ========================================
+
+// Get All Appointments
+export const getAppointments = async (): Promise<Appointment[]> => {
+  return apiRequest('/appointments/')
+}
+
+// Create Appointment
+export const createAppointment = async (
+  appointment: AppointmentPayload
+): Promise<Appointment> => {
+  return apiRequest('/appointments/', {
+    method: 'POST',
+    body: JSON.stringify(appointment),
+  })
+}
+
+// Update Appointment
+export const updateAppointment = async (
+  appointmentId: string,
+  appointment: Partial<AppointmentPayload>
+): Promise<Appointment> => {
+  return apiRequest(`/appointments/${appointmentId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify(appointment),
+  })
+}
+
+// Delete Appointment
+export const deleteAppointment = async (
+  appointmentId: string
+) => {
+  return apiRequest(`/appointments/${appointmentId}/`, {
+    method: 'DELETE',
+  })
+}
+
+// Get Appointment by ID
+export const getAppointmentById = async (
+  appointmentId: string
+): Promise<Appointment> => {
+  return apiRequest(`/appointments/${appointmentId}/`)
+}
+
+// ========================================
+// BILLING MANAGEMENT APIs
+// ========================================
+
+// Get All Billing Records
+export const getBillings = async (): Promise<Billing[]> => {
+  return apiRequest('/billing/')
+}
+
+// Create Billing
+export const createBilling = async (
+  billing: BillingPayload
+): Promise<Billing> => {
+  return apiRequest('/billing/', {
+    method: 'POST',
+    body: JSON.stringify(billing),
+  })
+}
+
+// Update Billing
+export const updateBilling = async (
+  invoiceId: string,
+  billing: BillingUpdatePayload
+): Promise<Billing> => {
+  return apiRequest(`/billing/${invoiceId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify(billing),
+  })
+}
+
+// Delete Billing
+export const deleteBilling = async (
+  invoiceId: string
+) => {
+  return apiRequest(`/billing/${invoiceId}/`, {
+    method: 'DELETE',
+  })
+}
+
+// Get Billing by Invoice ID
+export const getBillingById = async (
+  invoiceId: string
+): Promise<Billing> => {
+  return apiRequest(`/billing/${invoiceId}/`)
 }

@@ -1,5 +1,6 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
 import {
   getBillings,
   createBilling,
@@ -9,12 +10,18 @@ import {
 } from '../../services/api'
 
 import type {
-  Billing,
+  Billing as BillingRecord,
   BillingPayload,
   BillingUpdatePayload,
   Appointment,
   PaymentMethod,
 } from '../../services/api'
+
+import './Billing.css'
+
+// ========================================
+// CONSTANTS
+// ========================================
 
 const paymentMethods: PaymentMethod[] = [
   'CASH',
@@ -36,6 +43,12 @@ const emptyForm = {
   notes: '',
 }
 
+type BillingForm = typeof emptyForm
+
+// ========================================
+// HELPERS
+// ========================================
+
 const formatCurrency = (value: string | number) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -43,28 +56,63 @@ const formatCurrency = (value: string | number) =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0)
 
+const getStatusClass = (status: string) => {
+  switch (status) {
+    case 'PAID':
+      return 'paid'
+    case 'PENDING':
+      return 'pending'
+    case 'PARTIAL':
+      return 'partial'
+    case 'CANCELLED':
+      return 'cancelled'
+    default:
+      return ''
+  }
+}
+
+// ========================================
+// BILLING COMPONENT
+// ========================================
+
 const Billing = () => {
-  const [billings, setBillings] = useState<Billing[]>([])
+  // ========================================
+  // STATE
+  // ========================================
+
+  const [billings, setBillings] = useState<BillingRecord[]>([])
   const [appointments, setAppointments] = useState<Appointment[]>([])
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
   const [showModal, setShowModal] = useState(false)
-  const [editingBilling, setEditingBilling] = useState<Billing | null>(null)
+  const [editingBilling, setEditingBilling] = useState<BillingRecord | null>(null)
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
 
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState<BillingForm>(emptyForm)
+
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  // ========================================
+  // USER ROLE
+  // ========================================
+
+  const role = (
+    sessionStorage.getItem('userRole') || ''
+  ).toUpperCase()
+
+  const canManage = role === 'ADMIN' || role === 'RECEPTIONIST'
+  const canDelete = role === 'ADMIN'
 
   // ========================================
   // FETCH BILLING DATA
   // ========================================
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true)
       setError('')
@@ -85,11 +133,11 @@ const Billing = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchData()
-  }, [])
+  }, [fetchData])
 
   // ========================================
   // DASHBOARD STATISTICS
@@ -181,13 +229,17 @@ const Billing = () => {
   }
 
   const openCreateModal = () => {
+    if (!canManage) return
+
     setEditingBilling(null)
     setForm(emptyForm)
     setError('')
     setShowModal(true)
   }
 
-  const openEditModal = (bill: Billing) => {
+  const openEditModal = (bill: BillingRecord) => {
+    if (!canManage || bill.payment_status === 'PAID') return
+
     setEditingBilling(bill)
 
     setForm({
@@ -207,6 +259,8 @@ const Billing = () => {
   }
 
   const closeModal = () => {
+    if (saving) return
+
     setShowModal(false)
     setEditingBilling(null)
     setForm(emptyForm)
@@ -221,6 +275,16 @@ const Billing = () => {
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault()
+
+    if (!canManage) {
+      setError('You do not have permission to manage invoices.')
+      return
+    }
+
+    if (editingBilling?.payment_status === 'PAID') {
+      setError('Paid invoices cannot be modified.')
+      return
+    }
 
     try {
       setSaving(true)
@@ -246,7 +310,12 @@ const Billing = () => {
         return
       }
 
-      const total = amount - discount + tax
+      if (discount > amount) {
+        setError('Discount cannot exceed the original amount.')
+        return
+      }
+
+      const total = amount + tax - discount
 
       if (total < 0 || paidAmount > total) {
         setError('Paid amount cannot exceed the invoice total.')
@@ -258,8 +327,7 @@ const Billing = () => {
         return
       }
 
-      const payload: BillingPayload = {
-        appointment: Number(form.appointment),
+      const commonFields = {
         amount,
         discount,
         tax,
@@ -271,16 +339,7 @@ const Billing = () => {
       }
 
       if (editingBilling) {
-        const updatePayload: BillingUpdatePayload = {
-          amount,
-          discount,
-          tax,
-          paid_amount: paidAmount,
-          payment_method: form.payment_method,
-          transaction_id: form.transaction_id || null,
-          due_date: form.due_date || null,
-          notes: form.notes || null,
-        }
+        const updatePayload: BillingUpdatePayload = commonFields
 
         await updateBilling(
           editingBilling.invoice_id,
@@ -289,11 +348,19 @@ const Billing = () => {
 
         setSuccess('Invoice updated successfully!')
       } else {
+        const payload: BillingPayload = {
+          appointment: Number(form.appointment),
+          ...commonFields,
+        }
+
         await createBilling(payload)
         setSuccess('Invoice created successfully!')
       }
 
-      closeModal()
+      setShowModal(false)
+      setEditingBilling(null)
+      setForm(emptyForm)
+
       await fetchData()
     } catch (err) {
       setError(
@@ -310,7 +377,17 @@ const Billing = () => {
   // DELETE BILLING
   // ========================================
 
-  const handleDelete = async (bill: Billing) => {
+  const handleDelete = async (bill: BillingRecord) => {
+    if (!canDelete) {
+      setError('Only administrators can delete invoices.')
+      return
+    }
+
+    if (bill.payment_status === 'PAID') {
+      setError('Paid invoices cannot be deleted.')
+      return
+    }
+
     const confirmed = window.confirm(
       `Are you sure you want to delete invoice ${bill.invoice_id}?`
     )
@@ -324,7 +401,6 @@ const Billing = () => {
       await deleteBilling(bill.invoice_id)
 
       setSuccess('Invoice deleted successfully!')
-
       await fetchData()
     } catch (err) {
       setError(
@@ -336,27 +412,19 @@ const Billing = () => {
   }
 
   // ========================================
-  // STATUS BADGE
+  // CALCULATED FORM TOTAL
   // ========================================
 
-  const getStatusClass = (status: string) => {
-    switch (status) {
-      case 'PAID':
-        return 'paid'
+  const calculatedTotal =
+    Number(form.amount || 0) +
+    Number(form.tax || 0) -
+    Number(form.discount || 0)
 
-      case 'PENDING':
-        return 'pending'
-
-      case 'PARTIAL':
-        return 'partial'
-
-      case 'CANCELLED':
-        return 'cancelled'
-
-      default:
-        return ''
-    }
-  }
+  const appointmentOptions = appointments.filter(appointment =>
+    !billings.some(
+      bill => bill.appointment === appointment.id
+    )
+  )
 
   // ========================================
   // RENDER
@@ -364,367 +432,6 @@ const Billing = () => {
 
   return (
     <div className="billing-page">
-      <style>{`
-        .billing-page {
-          padding: 28px;
-          color: #1e293b;
-          font-family: inherit;
-          background: #f8fafc;
-          min-height: 100vh;
-        }
-
-        .billing-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 16px;
-          margin-bottom: 26px;
-          flex-wrap: wrap;
-        }
-
-        .billing-header h1 {
-          font-size: 26px;
-          margin: 0 0 6px;
-          color: #0f172a;
-        }
-
-        .billing-header p {
-          margin: 0;
-          color: #64748b;
-        }
-
-        .billing-btn {
-          padding: 11px 18px;
-          border: none;
-          border-radius: 7px;
-          background: #2563eb;
-          color: white;
-          font-weight: 600;
-          cursor: pointer;
-        }
-
-        .billing-btn:hover {
-          background: #1d4ed8;
-        }
-
-        .billing-stats {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 18px;
-          margin-bottom: 28px;
-        }
-
-        .billing-stat {
-          background: white;
-          border: 1px solid #e2e8f0;
-          padding: 20px;
-          border-radius: 12px;
-        }
-
-        .billing-stat span {
-          display: block;
-          font-size: 13px;
-          color: #64748b;
-          margin-bottom: 12px;
-        }
-
-        .billing-stat h2 {
-          font-size: 23px;
-          margin: 0;
-          color: #0f172a;
-          overflow-wrap: anywhere;
-        }
-
-        .billing-stat small {
-          display: block;
-          margin-top: 10px;
-          color: #64748b;
-        }
-
-        .billing-panel {
-          background: white;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          padding: 22px;
-        }
-
-        .billing-panel-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 12px;
-          flex-wrap: wrap;
-          margin-bottom: 20px;
-        }
-
-        .billing-panel-header h2 {
-          margin: 0;
-          font-size: 19px;
-        }
-
-        .billing-filters {
-          display: flex;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-
-        .billing-filters input,
-        .billing-filters select {
-          padding: 10px 12px;
-          border: 1px solid #cbd5e1;
-          border-radius: 7px;
-          font-size: 14px;
-          outline: none;
-        }
-
-        .billing-table-wrapper {
-          overflow-x: auto;
-        }
-
-        .billing-table {
-          width: 100%;
-          border-collapse: collapse;
-          min-width: 850px;
-        }
-
-        .billing-table th,
-        .billing-table td {
-          padding: 14px 12px;
-          text-align: left;
-          border-bottom: 1px solid #e2e8f0;
-          font-size: 13px;
-        }
-
-        .billing-table th {
-          background: #f8fafc;
-          color: #64748b;
-          font-weight: 600;
-        }
-
-        .billing-table td {
-          color: #334155;
-        }
-
-        .billing-table tr:hover {
-          background: #f8fafc;
-        }
-
-        .billing-status {
-          display: inline-block;
-          padding: 5px 10px;
-          border-radius: 20px;
-          font-size: 11px;
-          font-weight: 700;
-        }
-
-        .billing-status.paid {
-          background: #dcfce7;
-          color: #15803d;
-        }
-
-        .billing-status.pending {
-          background: #fee2e2;
-          color: #b91c1c;
-        }
-
-        .billing-status.partial {
-          background: #fef3c7;
-          color: #b45309;
-        }
-
-        .billing-status.cancelled {
-          background: #e2e8f0;
-          color: #475569;
-        }
-
-        .billing-actions {
-          display: flex;
-          gap: 8px;
-        }
-
-        .billing-action {
-          border: none;
-          padding: 7px 10px;
-          border-radius: 5px;
-          cursor: pointer;
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .billing-edit {
-          background: #dbeafe;
-          color: #1d4ed8;
-        }
-
-        .billing-delete {
-          background: #fee2e2;
-          color: #dc2626;
-        }
-
-        .billing-message {
-          padding: 12px 15px;
-          border-radius: 7px;
-          margin-bottom: 18px;
-          font-size: 14px;
-        }
-
-        .billing-error {
-          background: #fee2e2;
-          color: #b91c1c;
-        }
-
-        .billing-success {
-          background: #dcfce7;
-          color: #15803d;
-        }
-
-        .billing-empty {
-          text-align: center;
-          padding: 40px 15px;
-          color: #64748b;
-        }
-
-        .billing-modal-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(15, 23, 42, .55);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 20px;
-          z-index: 1000;
-        }
-
-        .billing-modal {
-          width: 100%;
-          max-width: 650px;
-          max-height: 90vh;
-          overflow-y: auto;
-          background: white;
-          border-radius: 12px;
-          padding: 25px;
-        }
-
-        .billing-modal-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 22px;
-        }
-
-        .billing-modal-header h2 {
-          margin: 0;
-          font-size: 21px;
-        }
-
-        .billing-close {
-          border: none;
-          background: transparent;
-          font-size: 25px;
-          cursor: pointer;
-          color: #64748b;
-        }
-
-        .billing-form-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 16px;
-        }
-
-        .billing-field {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-        }
-
-        .billing-field.full {
-          grid-column: 1 / -1;
-        }
-
-        .billing-field label {
-          font-size: 13px;
-          font-weight: 600;
-          color: #334155;
-        }
-
-        .billing-field input,
-        .billing-field select,
-        .billing-field textarea {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 11px;
-          border: 1px solid #cbd5e1;
-          border-radius: 7px;
-          font-size: 14px;
-          font-family: inherit;
-        }
-
-        .billing-field textarea {
-          min-height: 75px;
-          resize: vertical;
-        }
-
-        .billing-total {
-          padding: 13px;
-          background: #eff6ff;
-          border-radius: 7px;
-          color: #1d4ed8;
-          font-weight: 700;
-          grid-column: 1 / -1;
-        }
-
-        .billing-modal-footer {
-          display: flex;
-          justify-content: flex-end;
-          gap: 10px;
-          margin-top: 22px;
-        }
-
-        .billing-cancel {
-          padding: 10px 17px;
-          border: 1px solid #cbd5e1;
-          background: white;
-          border-radius: 7px;
-          cursor: pointer;
-        }
-
-        .billing-loading {
-          padding: 40px;
-          text-align: center;
-          color: #64748b;
-        }
-
-        @media (max-width: 1000px) {
-          .billing-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-        }
-
-        @media (max-width: 600px) {
-          .billing-page {
-            padding: 15px;
-          }
-
-          .billing-stats {
-            grid-template-columns: 1fr;
-          }
-
-          .billing-form-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .billing-field.full,
-          .billing-total {
-            grid-column: auto;
-          }
-
-          .billing-modal {
-            padding: 18px;
-          }
-        }
-      `}</style>
-
-      {/* PAGE HEADER */}
 
       <div className="billing-header">
         <div>
@@ -732,15 +439,21 @@ const Billing = () => {
           <p>Manage invoices, payments and hospital revenue.</p>
         </div>
 
-        <button
-          className="billing-btn"
-          onClick={openCreateModal}
-        >
-          + Create Invoice
-        </button>
+        {canManage && (
+          <button
+            className="billing-btn"
+            onClick={openCreateModal}
+          >
+            + Create Invoice
+          </button>
+        )}
       </div>
 
-      {/* MESSAGES */}
+      {!canManage && (
+        <div className="billing-message billing-info">
+          You have read-only access to billing records.
+        </div>
+      )}
 
       {error && (
         <div className="billing-message billing-error">
@@ -753,8 +466,6 @@ const Billing = () => {
           {success}
         </div>
       )}
-
-      {/* DASHBOARD CARDS */}
 
       <div className="billing-stats">
         <div className="billing-stat">
@@ -783,8 +494,6 @@ const Billing = () => {
           </small>
         </div>
       </div>
-
-      {/* BILLING TABLE */}
 
       <div className="billing-panel">
         <div className="billing-panel-header">
@@ -833,7 +542,7 @@ const Billing = () => {
                   <th>Paid</th>
                   <th>Status</th>
                   <th>Method</th>
-                  <th>Actions</th>
+                  {(canManage || canDelete) && <th>Actions</th>}
                 </tr>
               </thead>
 
@@ -845,9 +554,7 @@ const Billing = () => {
                     </td>
 
                     <td>{bill.patient_name}</td>
-
                     <td>{bill.doctor_name}</td>
-
                     <td>{formatCurrency(bill.amount)}</td>
 
                     <td>
@@ -872,23 +579,35 @@ const Billing = () => {
                       {bill.payment_method?.replace('_', ' ') || '-'}
                     </td>
 
-                    <td>
-                      <div className="billing-actions">
-                        <button
-                          className="billing-action billing-edit"
-                          onClick={() => openEditModal(bill)}
-                        >
-                          Edit
-                        </button>
+                    {(canManage || canDelete) && (
+                      <td>
+                        <div className="billing-actions">
+                          {canManage && bill.payment_status !== 'PAID' && (
+                            <button
+                              className="billing-action billing-edit"
+                              onClick={() => openEditModal(bill)}
+                            >
+                              Edit
+                            </button>
+                          )}
 
-                        <button
-                          className="billing-action billing-delete"
-                          onClick={() => handleDelete(bill)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+                          {canDelete && bill.payment_status !== 'PAID' && (
+                            <button
+                              className="billing-action billing-delete"
+                              onClick={() => handleDelete(bill)}
+                            >
+                              Delete
+                            </button>
+                          )}
+
+                          {bill.payment_status === 'PAID' && (
+                            <span className="billing-locked">
+                              Locked
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -896,8 +615,6 @@ const Billing = () => {
           </div>
         )}
       </div>
-
-      {/* CREATE / EDIT MODAL */}
 
       {showModal && (
         <div
@@ -909,14 +626,20 @@ const Billing = () => {
             onClick={e => e.stopPropagation()}
           >
             <div className="billing-modal-header">
-              <h2>
-                {editingBilling ? 'Edit Invoice' : 'Create New Invoice'}
-              </h2>
+              <div>
+                <h2>
+                  {editingBilling ? 'Edit Invoice' : 'Create New Invoice'}
+                </h2>
+                <p>
+                  Enter the invoice and payment information below.
+                </p>
+              </div>
 
               <button
                 className="billing-close"
                 onClick={closeModal}
                 type="button"
+                disabled={saving}
               >
                 &times;
               </button>
@@ -924,8 +647,6 @@ const Billing = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="billing-form-grid">
-
-                {/* APPOINTMENT */}
 
                 <div className="billing-field full">
                   <label>Appointment *</label>
@@ -939,7 +660,15 @@ const Billing = () => {
                   >
                     <option value="">Select Appointment</option>
 
-                    {appointments.map(appointment => (
+                    {editingBilling && (
+                      <option value={editingBilling.appointment}>
+                        {editingBilling.appointment_id} -{' '}
+                        {editingBilling.patient_name} /{' '}
+                        {editingBilling.doctor_name}
+                      </option>
+                    )}
+
+                    {appointmentOptions.map(appointment => (
                       <option
                         key={appointment.id}
                         value={appointment.id}
@@ -951,8 +680,6 @@ const Billing = () => {
                     ))}
                   </select>
                 </div>
-
-                {/* AMOUNT */}
 
                 <div className="billing-field">
                   <label>Amount (₹) *</label>
@@ -969,8 +696,6 @@ const Billing = () => {
                   />
                 </div>
 
-                {/* DISCOUNT */}
-
                 <div className="billing-field">
                   <label>Discount (₹)</label>
 
@@ -983,8 +708,6 @@ const Billing = () => {
                     onChange={handleChange}
                   />
                 </div>
-
-                {/* TAX */}
 
                 <div className="billing-field">
                   <label>Tax (₹)</label>
@@ -999,8 +722,6 @@ const Billing = () => {
                   />
                 </div>
 
-                {/* PAID AMOUNT */}
-
                 <div className="billing-field">
                   <label>Paid Amount (₹)</label>
 
@@ -1014,18 +735,19 @@ const Billing = () => {
                   />
                 </div>
 
-                {/* TOTAL */}
-
                 <div className="billing-total">
-                  Invoice Total:{' '}
-                  {formatCurrency(
-                    Number(form.amount || 0) -
-                    Number(form.discount || 0) +
-                    Number(form.tax || 0)
-                  )}
+                  <span>Invoice Total</span>
+                  <strong>{formatCurrency(calculatedTotal)}</strong>
                 </div>
 
-                {/* PAYMENT METHOD */}
+                <div className="billing-total billing-remaining">
+                  <span>Remaining Amount</span>
+                  <strong>
+                    {formatCurrency(
+                      Math.max(0, calculatedTotal - Number(form.paid_amount || 0))
+                    )}
+                  </strong>
+                </div>
 
                 <div className="billing-field">
                   <label>Payment Method</label>
@@ -1043,8 +765,6 @@ const Billing = () => {
                   </select>
                 </div>
 
-                {/* TRANSACTION ID */}
-
                 <div className="billing-field">
                   <label>Transaction ID</label>
 
@@ -1057,8 +777,6 @@ const Billing = () => {
                   />
                 </div>
 
-                {/* DUE DATE */}
-
                 <div className="billing-field">
                   <label>Due Date</label>
 
@@ -1069,8 +787,6 @@ const Billing = () => {
                     onChange={handleChange}
                   />
                 </div>
-
-                {/* NOTES */}
 
                 <div className="billing-field full">
                   <label>Notes</label>
@@ -1085,7 +801,7 @@ const Billing = () => {
               </div>
 
               {error && (
-                <div className="billing-message billing-error" style={{ marginTop: 15 }}>
+                <div className="billing-message billing-error billing-form-error">
                   {error}
                 </div>
               )}
