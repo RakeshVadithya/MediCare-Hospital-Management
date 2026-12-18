@@ -60,4 +60,7 @@ urlpatterns = [
 
     # Pharmacy Management
     path('api/pharmacy/', include('pharmacy.urls')),
+
+    # Medical Records Management
+    path('api/medical-records/', include('medical_records.urls')),
 ]
