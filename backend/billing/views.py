@@ -39,6 +39,37 @@ class BillingListCreateAPIView(generics.ListCreateAPIView):
 
         return Billing.objects.none()
 
+    def perform_create(self, serializer):
+        # Create the invoice first
+        instance = serializer.save()
+
+        # Determine payment status from the saved amounts
+        if instance.paid_amount > instance.total_amount:
+            instance.delete()
+            raise ValidationError({
+                'paid_amount': 'Paid amount cannot exceed total amount.'
+            })
+
+        if instance.paid_amount < 0:
+            instance.delete()
+            raise ValidationError({
+                'paid_amount': 'Paid amount cannot be negative.'
+            })
+
+        if instance.paid_amount == instance.total_amount:
+            instance.payment_status = 'PAID'
+            instance.paid_at = timezone.now()
+
+        elif instance.paid_amount > 0:
+            instance.payment_status = 'PARTIAL'
+            instance.paid_at = None
+
+        else:
+            instance.payment_status = 'PENDING'
+            instance.paid_at = None
+
+        instance.save(update_fields=['payment_status', 'paid_at'])
+
 
 class BillingDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
