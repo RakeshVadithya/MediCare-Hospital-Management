@@ -105,6 +105,12 @@ export interface AppointmentPayload {
   notes?: string | null
 }
 
+// Supports editing appointment details and changing status.
+export interface AppointmentUpdatePayload
+  extends Partial<AppointmentPayload> {
+  status?: Appointment['status']
+}
+
 // ========================================
 // BILLING INTERFACES
 // ========================================
@@ -405,7 +411,7 @@ export const createAppointment = async (
 // Update Appointment
 export const updateAppointment = async (
   appointmentId: string,
-  appointment: Partial<AppointmentPayload>
+  appointment: AppointmentUpdatePayload
 ): Promise<Appointment> => {
   return apiRequest(`/appointments/${appointmentId}/`, {
     method: 'PATCH',

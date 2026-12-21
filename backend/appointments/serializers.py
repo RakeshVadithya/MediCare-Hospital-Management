@@ -3,6 +3,7 @@ from rest_framework import serializers
 from .models import Appointment
 from patients.models import Patient
 from doctors.models import Doctor
+from django.db.models import Q
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
@@ -47,12 +48,28 @@ class AppointmentSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id',
             'appointment_id',
-            'status',
             'created_at',
             'updated_at',
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance:
+            self.fields['doctor'].queryset = Doctor.objects.filter(
+                Q(available=True) |
+                Q(pk=self.instance.doctor_id)
+            )
+
     def validate(self, attrs):
+        status_value = attrs.get(
+            'status',
+            self.instance.status if self.instance else 'PENDING'
+        )
+
+        if status_value == 'CANCELLED':
+            return attrs
+
         doctor = attrs.get(
             'doctor',
             self.instance.doctor if self.instance else None
@@ -69,20 +86,19 @@ class AppointmentSerializer(serializers.ModelSerializer):
         )
 
         if doctor and appointment_date and appointment_time:
-            conflicting_appointment = Appointment.objects.filter(
+            conflicts = Appointment.objects.filter(
                 doctor=doctor,
                 appointment_date=appointment_date,
-                appointment_time=appointment_time,
+                appointment_time=appointment_time
             ).exclude(status='CANCELLED')
 
             if self.instance:
-                conflicting_appointment = conflicting_appointment.exclude(
-                    pk=self.instance.pk
-                )
+                conflicts = conflicts.exclude(pk=self.instance.pk)
 
-            if conflicting_appointment.exists():
+            if conflicts.exists():
                 raise serializers.ValidationError(
-                    "This doctor already has an appointment at this date and time."
+                    'This doctor already has an appointment '
+                    'at this date and time.'
                 )
 
         return attrs
