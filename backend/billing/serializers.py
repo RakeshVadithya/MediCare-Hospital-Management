@@ -56,12 +56,34 @@ class BillingSerializer(serializers.ModelSerializer):
             'id',
             'invoice_id',
             'total_amount',
+            'payment_status',
             'paid_at',
             'created_at',
             'updated_at',
         ]
 
+    def validate_appointment(self, appointment):
+
+        existing = Billing.objects.filter(
+            appointment=appointment
+        )
+
+        if self.instance:
+            existing = existing.exclude(pk=self.instance.pk)
+
+        if existing.exists():
+            raise serializers.ValidationError(
+                'An invoice already exists for this appointment.'
+            )
+
+        return appointment
+
     def validate(self, attrs):
+
+        if self.instance and self.instance.payment_status == 'PAID':
+            raise serializers.ValidationError(
+                'Paid invoices cannot be modified.'
+            )
 
         amount = attrs.get(
             'amount',
@@ -82,6 +104,26 @@ class BillingSerializer(serializers.ModelSerializer):
             'paid_amount',
             self.instance.paid_amount if self.instance else Decimal('0.00')
         )
+
+        if amount <= Decimal('0.00'):
+            raise serializers.ValidationError({
+                'amount': 'Invoice amount must be greater than zero.'
+            })
+
+        if discount < Decimal('0.00'):
+            raise serializers.ValidationError({
+                'discount': 'Discount cannot be negative.'
+            })
+
+        if tax < Decimal('0.00'):
+            raise serializers.ValidationError({
+                'tax': 'Tax cannot be negative.'
+            })
+
+        if paid_amount < Decimal('0.00'):
+            raise serializers.ValidationError({
+                'paid_amount': 'Paid amount cannot be negative.'
+            })
 
         if discount > amount:
             raise serializers.ValidationError({

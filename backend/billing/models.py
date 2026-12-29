@@ -1,6 +1,7 @@
 
 from django.db import models, transaction
 from django.core.validators import MinValueValidator
+from django.utils import timezone
 from decimal import Decimal
 
 
@@ -110,9 +111,39 @@ class Billing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def update_payment_status(self):
+
+        if self.payment_status == 'CANCELLED':
+            return
+
+        if self.total_amount <= Decimal('0.00'):
+            self.payment_status = 'PENDING'
+
+        elif self.paid_amount <= Decimal('0.00'):
+            self.payment_status = 'PENDING'
+
+        elif self.paid_amount < self.total_amount:
+            self.payment_status = 'PARTIAL'
+
+        else:
+            self.payment_status = 'PAID'
+
+        if self.payment_status == 'PAID':
+            if not self.paid_at:
+                self.paid_at = timezone.now()
+        else:
+            self.paid_at = None
+
     def save(self, *args, **kwargs):
 
+        self.total_amount = (
+            self.amount + self.tax - self.discount
+        )
+
+        self.update_payment_status()
+
         if not self.invoice_id:
+
             with transaction.atomic():
 
                 sequence, created = (
@@ -121,11 +152,11 @@ class Billing(models.Model):
                 )
 
                 if created:
-                    # Preserve numbering based on existing invoices.
                     existing_numbers = []
 
                     for value in Billing.objects.values_list(
-                        'invoice_id', flat=True
+                        'invoice_id',
+                        flat=True
                     ):
                         if value.startswith('INV') and value[3:].isdigit():
                             existing_numbers.append(int(value[3:]))
@@ -140,17 +171,9 @@ class Billing(models.Model):
 
                 self.invoice_id = f"INV{sequence.last_number:05d}"
 
-                self.total_amount = (
-                    self.amount + self.tax - self.discount
-                )
-
                 super().save(*args, **kwargs)
 
         else:
-            self.total_amount = (
-                self.amount + self.tax - self.discount
-            )
-
             super().save(*args, **kwargs)
 
     def __str__(self):

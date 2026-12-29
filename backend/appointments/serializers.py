@@ -55,7 +55,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if self.instance:
+        if isinstance(self.instance, Appointment):
             self.fields['doctor'].queryset = Doctor.objects.filter(
                 Q(available=True) |
                 Q(pk=self.instance.doctor_id)
