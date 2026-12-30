@@ -62,6 +62,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             )
 
     def validate(self, attrs):
+
         status_value = attrs.get(
             'status',
             self.instance.status if self.instance else 'PENDING'
@@ -86,6 +87,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
         )
 
         if doctor and appointment_date and appointment_time:
+
             conflicts = Appointment.objects.filter(
                 doctor=doctor,
                 appointment_date=appointment_date,
@@ -93,12 +95,15 @@ class AppointmentSerializer(serializers.ModelSerializer):
             ).exclude(status='CANCELLED')
 
             if self.instance:
-                conflicts = conflicts.exclude(pk=self.instance.pk)
+                conflicts = conflicts.exclude(
+                    pk=self.instance.pk
+                )
 
             if conflicts.exists():
-                raise serializers.ValidationError(
+                raise serializers.ValidationError({
+                    'appointment_time':
                     'This doctor already has an appointment '
                     'at this date and time.'
-                )
+                })
 
         return attrs
